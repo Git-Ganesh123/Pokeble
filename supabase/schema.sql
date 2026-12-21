@@ -23,3 +23,8 @@ begin
   insert into scores (day, bucket, n) values ((now() at time zone 'utc')::date, s / 25, 1)
   on conflict (day, bucket) do update set n = scores.n + 1;
 end $$;
+
+-- Newer Supabase projects no longer give the public API access to tables by default,
+-- so grant it explicitly. Writes still only happen through the two functions above.
+grant select on picks, scores to anon, authenticated;
+grant execute on function record_pick(text, int), record_score(int) to anon, authenticated;
